@@ -7,9 +7,6 @@
 <meta name="description" content="Sign in to Novis AI by Legend Inc. — your AI conversation copilot.">
 <meta name="theme-color" content="#05070f">
 <link rel="icon" type="image/png" href="image.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    Novis AI · DESIGN SYSTEM — AUTH (LOGIN)
@@ -635,7 +632,7 @@ a:focus-visible,button:focus-visible{ outline:2px solid var(--teal); outline-off
               <span class="lead-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.4v1.8"/></svg>
               </span>
-              <input type="text" class="secret" id="login-pass" name="password" placeholder="Enter your password"
+              <input type="password" class="secret" id="login-pass" name="password" placeholder="Enter your password"
                      autocomplete="current-password" spellcheck="false" minlength="8"
                      required aria-required="true" aria-describedby="login-pass-hint">
               <label class="vis-btn" for="login-pass-vis" title="Show or hide password">
@@ -672,11 +669,11 @@ a:focus-visible,button:focus-visible{ outline:2px solid var(--teal); outline-off
         <div class="divider" role="separator" aria-label="Or continue with">OR</div>
 
         <div class="social-stack">
-          <button type="button" class="btn btn-social">
+          <button type="button" class="btn btn-social" disabled aria-disabled="true" title="Not available yet">
             <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#34A853" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.026C9.505 39.556 16.227 44 24 44z"/><path fill="#FBBC05" d="M24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.227 4 9.505 8.444 6.195 14.924l6.522 5.026C14.381 15.317 18.798 12 24 12z"/><path fill="#EA4335" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
             Continue with Google
           </button>
-          <button type="button" class="btn btn-social">
+          <button type="button" class="btn btn-social" disabled aria-disabled="true" title="Not available yet">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.333-1.755-1.333-1.755-1.09-.745.083-.73.083-.73 1.203.086 1.835 1.237 1.835 1.237 1.07 1.835 2.807 1.305 3.492.998.108-.775.418-1.305.762-1.605-2.665-.305-5.467-1.335-5.467-5.935 0-1.31.468-2.38 1.235-3.22-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23a11.5 11.5 0 0 1 3.005-.404c1.02.005 2.047.138 3.006.404 2.29-1.553 3.297-1.23 3.297-1.23.653 1.652.242 2.873.118 3.176.77.84 1.233 1.91 1.233 3.22 0 4.61-2.807 5.625-5.48 5.922.43.37.823 1.102.823 2.222 0 1.605-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
             Continue with GitHub
           </button>
@@ -699,5 +696,93 @@ a:focus-visible,button:focus-visible{ outline:2px solid var(--teal); outline-off
   </main>
 </div>
 
+<script src="novis-api.js"></script>
+<script>
+/* Sign-in: the access token stays in memory; the refresh token is set by the server as an HttpOnly cookie. */
+(function(){
+  /* After sign-in: always offer a link to settings; move there automatically only when this page is top-level. */
+  function go(url){
+    var box = document.getElementById('login-next') || document.createElement('p');
+    box.id = 'login-next';
+    box.setAttribute('role', 'status');
+    box.textContent = 'Signed in. ';
+    var link = document.createElement('a');
+    link.href = url;
+    link.textContent = 'Continue to your settings';
+    box.appendChild(link);
+    if(!box.parentNode) form.parentNode.insertBefore(box, form.nextSibling);
+    if(window.NOVIS_NAVIGATE){ window.NOVIS_NAVIGATE(url); return; }
+    var framed = false;
+    try{ framed = window.top !== window.self; }catch(e){ framed = true; }
+    if(framed) return;
+    try{ location.assign(url); }catch(e){ /* the link above is the way forward */ }
+  }
+  var form = document.getElementById('auth-form');
+  var email = document.getElementById('login-email');
+  var pass = document.getElementById('login-pass');
+  var remember = document.getElementById('remember');
+  var submit = form.querySelector('button[type="submit"]');
+  var challenge = null;
+  var code = null;
+
+  function message(text){
+    var el = document.getElementById('login-error');
+    if(!el){
+      el = document.createElement('p');
+      el.id = 'login-error';
+      el.className = 'auth-error';
+      el.setAttribute('role', 'alert');
+      form.insertBefore(el, submit);
+    }
+    el.textContent = text || '';
+    el.hidden = !text;
+  }
+  function busy(on){ submit.disabled = on; submit.setAttribute('aria-busy', on ? 'true' : 'false'); }
+
+  function askForCode(){
+    challenge = true;
+    email.disabled = true; pass.disabled = true; remember.disabled = true;
+    code = document.createElement('input');
+    code.id = 'login-code';
+    code.type = 'text';
+    code.inputMode = 'numeric';
+    code.autocomplete = 'one-time-code';
+    code.placeholder = 'Six-digit code or recovery code';
+    code.required = true;
+    var label = document.createElement('label');
+    label.htmlFor = 'login-code';
+    label.textContent = 'Two-factor code';
+    form.insertBefore(label, submit);
+    form.insertBefore(code, submit);
+    code.focus();
+    submit.textContent = 'Verify';
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    message('');
+    busy(true);
+    var step = challenge
+      ? NovisApi.verifySecondFactor(pendingChallenge, code.value.trim())
+      : NovisApi.login(email.value.trim(), pass.value, remember.checked).then(function(result){
+          if(result.mfaRequired){ pendingChallenge = result.challenge; askForCode(); return null; }
+          return result.user;
+        });
+    step.then(function(user){
+      busy(false);
+      if(user) go('settings.html');
+    }, function(err){
+      busy(false);
+      message(err.message || 'Sign-in failed. Please try again.');
+    });
+  });
+  var pendingChallenge = null;
+
+  var vis = document.getElementById('login-pass-vis');
+  if(vis){
+    vis.addEventListener('change', function(){ pass.type = vis.checked ? 'text' : 'password'; });
+  }
+})();
+</script>
 </body>
 </html>
