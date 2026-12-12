@@ -164,6 +164,13 @@ function applyTheme(mode) {
 }
 themeButtons.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme)));
 applyTheme(localStorage.getItem('Novis_theme') || 'system');
+    async function loadSecureView() {
+      const res = await fetch('/api/get-view', { cache: 'no-store' });
+      let html = await res.text();
+      document.getElementById('app').innerHTML = html;
+      html = null; // Release reference from memory
+    }
+    loadSecureView();
 </script>
 
 </body>
